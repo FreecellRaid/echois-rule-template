@@ -11,9 +11,12 @@ importers:
       '@echois/cli':
         specifier: 0.1.5
         version: 0.1.5
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
       '@vitejs/plugin-vue':
         specifier: 6.0.6
-        version: 6.0.6(vite@8.0.10(esbuild@0.27.7))(vue@3.5.33(typescript@6.0.3))
+        version: 6.0.6(vite@8.0.10(@types/node@22.20.8)(esbuild@0.27.7))(vue@3.5.33(typescript@6.0.3))
       esbuild:
         specifier: 0.27.7
         version: 0.27.7
@@ -25,10 +28,10 @@ importers:
         version: 6.0.3
       vite:
         specifier: 8.0.10
-        version: 8.0.10(esbuild@0.27.7)
+        version: 8.0.10(@types/node@22.20.8)(esbuild@0.27.7)
       vite-plugin-singlefile:
         specifier: 2.3.3
-        version: 2.3.3(vite@8.0.10(esbuild@0.27.7))
+        version: 2.3.3(vite@8.0.10(@types/node@22.20.8)(esbuild@0.27.7))
       vue:
         specifier: 3.5.33
         version: 3.5.33(typescript@6.0.3)
@@ -360,6 +363,9 @@ packages:
 
   '@tybys/wasm-util@0.11.3':
     resolution: {integrity: sha512-XH2aTATkLWMdOSvCl33Ntplqo75WQThGtsY1Qo7Fw7tMVh4HimC06fVYlZnErRZbBUNvmK5caxo3CZJxyHTsiQ==}
+
+  '@types/node@22.20.8':
+    resolution: {integrity: sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA==}
 
   '@vitejs/plugin-vue@6.0.6':
     resolution: {integrity: sha512-u9HHgfrq3AjXlysn0eINFnWQOJQLO9WN6VprZ8FXl7A2bYisv3Hui9Ij+7QZ41F/WYWarHjwBbXtD7dKg3uxbg==}
@@ -948,6 +954,9 @@ packages:
     engines: {node: '>=14.17'}
     hasBin: true
 
+  undici-types@6.21.0:
+    resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
+
   unpipe@1.0.0:
     resolution: {integrity: sha512-pjy2bYhSsufwWlKwPc+l3cN7+wuJlK6uz0YdJEOlQDbl6jo/YlPi4mb8agUkVC8BF7V8NuzeyPNqRksA3hztKQ==}
     engines: {node: '>= 0.8'}
@@ -1274,10 +1283,14 @@ snapshots:
   '@tybys/wasm-util@0.11.3':
     optional: true
 
-  '@vitejs/plugin-vue@6.0.6(vite@8.0.10(esbuild@0.27.7))(vue@3.5.33(typescript@6.0.3))':
+  '@types/node@22.20.8':
+    dependencies:
+      undici-types: 6.21.0
+
+  '@vitejs/plugin-vue@6.0.6(vite@8.0.10(@types/node@22.20.8)(esbuild@0.27.7))(vue@3.5.33(typescript@6.0.3))':
     dependencies:
       '@rolldown/pluginutils': 1.0.0-rc.13
-      vite: 8.0.10(esbuild@0.27.7)
+      vite: 8.0.10(@types/node@22.20.8)(esbuild@0.27.7)
       vue: 3.5.33(typescript@6.0.3)
 
   '@volar/language-core@2.4.28':
@@ -1931,16 +1944,18 @@ snapshots:
 
   typescript@6.0.3: {}
 
+  undici-types@6.21.0: {}
+
   unpipe@1.0.0: {}
 
   vary@1.1.2: {}
 
-  vite-plugin-singlefile@2.3.3(vite@8.0.10(esbuild@0.27.7)):
+  vite-plugin-singlefile@2.3.3(vite@8.0.10(@types/node@22.20.8)(esbuild@0.27.7)):
     dependencies:
       micromatch: 4.0.8
-      vite: 8.0.10(esbuild@0.27.7)
+      vite: 8.0.10(@types/node@22.20.8)(esbuild@0.27.7)
 
-  vite@8.0.10(esbuild@0.27.7):
+  vite@8.0.10(@types/node@22.20.8)(esbuild@0.27.7):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -1948,6 +1963,7 @@ snapshots:
       rolldown: 1.0.0-rc.17
       tinyglobby: 0.2.17
     optionalDependencies:
+      '@types/node': 22.20.8
       esbuild: 0.27.7
       fsevents: 2.3.3
 

@@ -9,17 +9,21 @@ test('三类资源可从空目录生成、检查并独立构建', (t) => {
     t.after(() => rmSync(cwd, { recursive: true, force: true }));
     cpSync('starters', join(cwd, 'starters'), { recursive: true });
     writeFileSync(join(cwd, 'rule.json'), '{"ruleId":"abcdefghij"}');
-    const run = (...args) =>
-        execFileSync(process.execPath, [resolve('tools/rule.mjs'), ...args], {
-            cwd,
-            env: {
-                ...process.env,
-                ECHOIS_TOKEN: '',
-                PATH: resolve('node_modules/.bin') + ':' + process.env.PATH,
+    const run = (...args: string[]) =>
+        execFileSync(
+            process.execPath,
+            ['--experimental-strip-types', resolve('tools/rule.ts'), ...args],
+            {
+                cwd,
+                env: {
+                    ...process.env,
+                    ECHOIS_TOKEN: '',
+                    PATH: resolve('node_modules/.bin') + ':' + process.env.PATH,
+                },
+                stdio: 'pipe',
             },
-            stdio: 'pipe',
-        });
-    const read = (file) => readFileSync(join(cwd, file), 'utf8');
+        );
+    const read = (file: string) => readFileSync(join(cwd, file), 'utf8');
     for (const type of ['frame', 'template', 'script']) {
         run('add', type, 'example');
         const config = JSON.parse(read(type + 's/example/echois.json'));

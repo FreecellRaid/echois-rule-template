@@ -23,17 +23,18 @@ pnpm dev frame panel
 | 指令 | scripts/check/index.ts | 导出默认函数，esbuild 打包为平台函数体 |
 | 沙盒 | frames/panel/src/App.vue | 编辑 dev/fixture.ts 设置模拟数据，生产使用宿主 Vue |
 
-跨资源复用的类型与纯函数放在 packages/core/index.ts。指令可从 `../../packages/core` 导入，面板和车卡的 src 下使用 `../../../packages/core`。修改 starters/ 仅影响以后创建的资源。工程命令见 tools/rule.mjs。
+跨资源复用的类型与纯函数放在 packages/core/index.ts。指令可从 `../../packages/core` 导入，面板和车卡的 src 下使用 `../../../packages/core`。修改 starters/ 仅影响以后创建的资源。工程命令见 tools/rule.ts。
 
 ## 验证
 
 ```sh
+pnpm check  # 检查工具、测试、共享代码和 Vite 配置
 pnpm build script check
 pnpm build
 pnpm verify
 ```
 
-构建自动发现资源，执行类型检查、打包和官方 lint。根目录 dist/ 按资源路径汇总结果。各资源内部的 build/ 或 dist/ 供官方 CLI 读取。verify 还会在临时目录从零创建并构建三类示例，测试结束后清理。业务测试可添加到 tests/*.test.mjs。
+构建自动发现资源，执行类型检查、打包和官方 lint。根目录 dist/ 按资源路径汇总结果。各资源内部的 build/ 或 dist/ 供官方 CLI 读取。verify 还会在临时目录从零创建并构建三类示例，测试结束后清理。业务测试可添加到 tests/*.test.ts。
 
 本地模拟仅覆盖单客户端常用操作。在平台另行验证车卡恢复和再编辑、指令参数与写入效果、面板权限与多人同步。协议可用 `pnpm exec echois guide` 及各类型的 guide 离线查阅。
 

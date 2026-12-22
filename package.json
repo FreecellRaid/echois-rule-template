@@ -7,24 +7,26 @@
         "node": ">=22.12.0"
     },
     "scripts": {
-        "add:script": "node tools/rule.mjs add script",
-        "add:template": "node tools/rule.mjs add template",
-        "add:frame": "node tools/rule.mjs add frame",
-        "dev": "node tools/rule.mjs dev",
-        "build": "node tools/rule.mjs build",
-        "verify": "node tools/rule.mjs build && node --test tests/*.test.mjs",
-        "push": "node tools/rule.mjs push",
-        "format": "prettier --write tools tests starters packages"
+        "add:script": "node --experimental-strip-types tools/rule.ts add script",
+        "add:template": "node --experimental-strip-types tools/rule.ts add template",
+        "add:frame": "node --experimental-strip-types tools/rule.ts add frame",
+        "dev": "node --experimental-strip-types tools/rule.ts dev",
+        "build": "node --experimental-strip-types tools/rule.ts build",
+        "verify": "pnpm run check && pnpm run build && node --experimental-strip-types --test tests/*.test.ts",
+        "push": "node --experimental-strip-types tools/rule.ts push",
+        "format": "prettier --write tools tests starters packages",
+        "check": "tsc --noEmit"
     },
     "devDependencies": {
         "@echois/cli": "0.1.5",
+        "@types/node": "^22.20.8",
         "@vitejs/plugin-vue": "6.0.6",
+        "esbuild": "0.27.7",
         "prettier": "3.8.3",
         "typescript": "6.0.3",
         "vite": "8.0.10",
-        "vue-tsc": "3.2.8",
+        "vite-plugin-singlefile": "2.3.3",
         "vue": "3.5.33",
-        "esbuild": "0.27.7",
-        "vite-plugin-singlefile": "2.3.3"
+        "vue-tsc": "3.2.8"
     }
 }

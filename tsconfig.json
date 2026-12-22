@@ -1,0 +1,23 @@
+{
+    "compilerOptions": {
+        "strict": true,
+        "noEmit": true,
+        "target": "ES2022",
+        "module": "NodeNext",
+        "types": [
+            "node"
+        ],
+        "skipLibCheck": true,
+        "erasableSyntaxOnly": true,
+        "verbatimModuleSyntax": true,
+        "allowImportingTsExtensions": true
+    },
+    "include": [
+        "tools/**/*.ts",
+        "tests/**/*.ts",
+        "packages/core/**/*.ts",
+        "starters/*/vite.config.ts",
+        "frames/*/vite.config.ts",
+        "templates/*/vite.config.ts"
+    ]
+}

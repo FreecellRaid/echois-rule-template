@@ -13,6 +13,7 @@ export default defineConfig({
                 const entry = Object.values(bundle).find(
                     (file) => file.type === 'chunk' && file.isEntry,
                 );
+                if (!entry || !options.dir) this.error('缺少构建入口或输出目录');
                 const styles = Object.values(bundle).filter((file) =>
                     file.fileName.endsWith('.css'),
                 );

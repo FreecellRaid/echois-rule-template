@@ -16,30 +16,43 @@ const entries = {
     script: 'dist/script.js',
     frame: 'build/index.html',
 };
-const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
-const run = (cwd, cmd, ...args) => execFileSync(cmd, args, { cwd, stdio: 'inherit' });
-const cli = (...args) => run('.', 'echois', ...args);
+type Kind = keyof typeof entries;
+type Rule = { ruleId?: string };
+type Project = { entry: string; fields?: { command?: string; ruleId?: string | null } };
+
+function parseKind(value: string): Kind {
+    if (value === 'template' || value === 'frame' || value === 'script') return value;
+    throw Error('请指定 template、script 或 frame 和有效的资源名');
+}
+
+const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8'));
+const run = (cwd: string, cmd: string, ...args: string[]) =>
+    execFileSync(cmd, args, { cwd, stdio: 'inherit' });
+const cli = (...args: string[]) => run('.', 'echois', ...args);
 const [action, kind, name, ...rest] = process.argv.slice(2);
-const rule = json('rule.json');
+const rule = json<Rule>('rule.json');
 if (rule.ruleId !== undefined && (typeof rule.ruleId !== 'string' || !rule.ruleId.trim()))
     throw Error('rule.json 中的 ruleId 应为非空字符串');
 
-function directory(type, key) {
-    if (!Object.hasOwn(entries, type) || !key || !/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(key))
+function directory(type: Kind, key: string) {
+    if (!key || !/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(key))
         throw Error('请指定 template、script 或 frame 和有效的资源名');
     return join(type + 's', key);
 }
 
-function add(type, key) {
+function add(type: Kind, key: string) {
     const dir = directory(type, key);
     if (existsSync(dir)) throw Error(dir + ' 已存在');
     const tmp = mkdtempSync('.init-');
     try {
         cli(type, 'init', tmp, '--title', key);
-        const config = json(join(tmp, 'echois.json'));
+        const config = json<Project>(join(tmp, 'echois.json'));
         config.entry = entries[type];
-        if (type === 'script') config.fields.command = key;
-        if (type !== 'frame') config.fields.ruleId = rule.ruleId;
+        if (type !== 'frame') {
+            if (!config.fields) throw Error('缺少 echois.json 的 fields');
+            if (type === 'script') config.fields.command = key;
+            config.fields.ruleId = rule.ruleId;
+        }
         cpSync(join('starters', type), dir, { recursive: true, errorOnExist: true, force: false });
         if (type === 'frame') cpSync(join(tmp, 'ei.d.ts'), join(dir, 'ei.d.ts'));
         writeFileSync(join(dir, 'echois.json'), JSON.stringify(config, null, 2) + '\n');
@@ -49,11 +62,11 @@ function add(type, key) {
     }
 }
 
-async function compile(type, key) {
+async function compile(type: Kind, key: string) {
     const dir = directory(type, key);
-    const config = json(join(dir, 'echois.json'));
+    const config = json<Project>(join(dir, 'echois.json'));
     if (config.entry !== entries[type]) throw Error(dir + ' 的 entry 应为 ' + entries[type]);
-    if (type !== 'frame' && rule.ruleId && config.fields.ruleId !== rule.ruleId)
+    if (type !== 'frame' && rule.ruleId && config.fields?.ruleId !== rule.ruleId)
         throw Error(dir + ' 的规则 ID 与 rule.json 不一致');
     console.log('构建', dir);
     const file = join(dir, config.entry);
@@ -81,12 +94,9 @@ async function compile(type, key) {
 }
 
 if (rest.length) throw Error('参数过多');
-if (action === 'add') add(kind, name);
-else if (action === 'dev' && ['template', 'frame'].includes(kind))
-    run(directory(kind, name), 'vite');
-else if (action === 'build' && !kind) {
+if (action === 'build' && !kind) {
     let count = 0;
-    for (const type of Object.keys(entries)) {
+    for (const type of Object.keys(entries).map(parseKind)) {
         const base = type + 's';
         if (!existsSync(base)) continue;
         for (const item of readdirSync(base, { withFileTypes: true })) {
@@ -96,7 +106,12 @@ else if (action === 'build' && !kind) {
         }
     }
     console.log('已检查 ' + count + ' 个资源');
-} else if (action === 'build' || action === 'push') {
-    await compile(kind, name);
-    if (action === 'push') cli(kind, 'push', directory(kind, name));
-} else throw Error('预览支持 template 或 frame');
+} else {
+    const type = parseKind(kind);
+    if (action === 'add') add(type, name);
+    else if (action === 'dev' && type !== 'script') run(directory(type, name), 'vite');
+    else if (action === 'build' || action === 'push') {
+        await compile(type, name);
+        if (action === 'push') cli(type, 'push', directory(type, name));
+    } else throw Error('预览支持 template 或 frame');
+}
