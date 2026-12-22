@@ -1,0 +1,30 @@
+{
+    "name": "echois-rule-template",
+    "private": true,
+    "type": "module",
+    "packageManager": "pnpm@10.33.2",
+    "engines": {
+        "node": ">=22.12.0"
+    },
+    "scripts": {
+        "add:script": "node tools/rule.mjs add script",
+        "add:template": "node tools/rule.mjs add template",
+        "add:frame": "node tools/rule.mjs add frame",
+        "dev": "node tools/rule.mjs dev",
+        "build": "node tools/rule.mjs build",
+        "verify": "node tools/rule.mjs build && node --test tests/*.test.mjs",
+        "push": "node tools/rule.mjs push",
+        "format": "prettier --write tools tests starters packages"
+    },
+    "devDependencies": {
+        "@echois/cli": "0.1.5",
+        "@vitejs/plugin-vue": "6.0.6",
+        "prettier": "3.8.3",
+        "typescript": "6.0.3",
+        "vite": "8.0.10",
+        "vue-tsc": "3.2.8",
+        "vue": "3.5.33",
+        "esbuild": "0.27.7",
+        "vite-plugin-singlefile": "2.3.3"
+    }
+}

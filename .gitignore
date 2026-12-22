@@ -1,0 +1,8 @@
+node_modules/
+dist/
+build/
+echois.local.json
+.env*
+.DS_Store
+.test-*/
+.init-*/
