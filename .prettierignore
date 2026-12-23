@@ -1,0 +1,15 @@
+**/node_modules/
+**/build/
+**/dist/
+**/ei.d.ts
+**/echois.json
+**/echois.local.json
+**/data/*.json
+/assets/
+/local/
+/references/
+/rule/
+pnpm-lock.yaml
+.test-*/
+.init-*/
+**/echois.local.config.ts

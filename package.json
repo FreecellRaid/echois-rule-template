@@ -12,16 +12,17 @@
         "add:sandbox": "node --experimental-strip-types tools/cli.ts add sandbox",
         "dev": "node --experimental-strip-types tools/cli.ts dev",
         "build": "node --experimental-strip-types tools/cli.ts build",
-        "verify": "pnpm run check && node --experimental-strip-types tools/verify.ts && pnpm run build && pnpm test",
+        "verify": "pnpm run format:check && pnpm run check && node --experimental-strip-types tools/verify.ts && pnpm run build && pnpm test",
         "push": "node --experimental-strip-types tools/cli.ts push",
-        "format": "prettier --write tools tests starters packages dev rule.config.ts",
+        "format": "prettier --write .",
         "check": "tsc --noEmit",
         "check:data": "node --experimental-strip-types tools/cli.ts check:data",
         "export:data": "node --experimental-strip-types tools/cli.ts export:data",
         "export:rule": "node --experimental-strip-types tools/cli.ts export:rule",
         "assets:check": "node --experimental-strip-types tools/cli.ts assets:check",
         "assets:sync": "node --experimental-strip-types tools/cli.ts assets:sync",
-        "test": "node --experimental-strip-types --test tests/*.test.ts"
+        "test": "node --experimental-strip-types --test tests/*.test.ts",
+        "format:check": "prettier --check ."
     },
     "devDependencies": {
         "three": "catalog:",

@@ -4,9 +4,7 @@
         "noEmit": true,
         "target": "ES2022",
         "module": "NodeNext",
-        "types": [
-            "node"
-        ],
+        "types": ["node"],
         "skipLibCheck": true,
         "erasableSyntaxOnly": true,
         "verbatimModuleSyntax": true,

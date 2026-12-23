@@ -71,3 +71,9 @@ pnpm verify
 单项构建执行类型检查、打包、体积检查及官方 lint。达到限制的 80% 会预警。dist/ 按源码目录汇总产物，资源目录中的 build/ 和 dist/ 供官方 CLI 读取。全量 verify 还检查 Git 跟踪范围、数据、素材，并在临时目录测试三类脚手架。无需令牌，测试会短暂启动本机 Vite 服务。
 
 业务测试放在 tests/\*.test.ts。先构建指令，再在测试中调用 `runScript('check', { args: { skill: '力量' }, dice: [35] })`。辅助函数仅用于可信的本地代码，支持单角色基础属性和按顺序取骰值。脚手架测试使用隔离目录，不需要项目已有作品。
+
+## 格式化与提交
+
+使用仓库锁定的 Prettier。VS Code 推荐安装 Prettier 和 Vue Official，工作区已启用保存时格式化。运行 `pnpm format` 整理全仓，或用 `pnpm exec prettier --write tools/cli.ts` 只整理指定文件。`pnpm format:check` 只读检查，已纳入 `pnpm verify`。排除范围见 [.prettierignore](.prettierignore)。
+
+本地提交使用 `类型-模块: 中文简介`，空一行后分条说明改动。类型、模块和示例见 [AGENTS.md](AGENTS.md#git-提交)。

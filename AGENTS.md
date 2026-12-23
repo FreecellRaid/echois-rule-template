@@ -19,5 +19,27 @@
 - 官方协议通过 pnpm exec echois template guide、script guide 或 frame guide 查阅。保留官方类型原样。规则依据以规则正文和印刷页码为准，资料缺失时说明。不要另建交接文档。
 - references/ 只读，除 README.md 外与 local/ 一律不提交，不强制添加或复制未获授权的内容。素材、数据和规则正文提交前确认授权。
 - 订阅主要用于刷新，避免多客户端重复写入。沙盒自动写共享数据时按官方要求设置 GM 守卫。创建器核对草稿、提交和再编辑。指令检查缺参、边界及副作用。
-- 完成后执行 pnpm verify，区分本地与平台验证结果，详见 docs/release.md。验证通过后主动在本地提交，标题使用「类型-模块: 简介」，空行后以无序列表说明改动。
+- 完成后执行 pnpm verify，区分本地与平台验证结果，详见 docs/release.md。验证通过后主动在本地提交，仅暂存本次任务的改动。
 - 仅在明确授权范围内上传素材、写房间、推送回声岛或 GitHub。令牌只从环境读取，禁止记录。保留作品绑定，冲突时先拉到新目录比较。
+
+## 代码格式
+
+- TypeScript 开启严格检查。新工具和测试用 .ts，Vue 组件使用 `<script setup lang="ts">`。命名保持与同模块一致。
+- 遵循 .editorconfig 和 .prettierrc.json。使用 UTF-8、LF、四个空格缩进、单引号和分号。Prettier 的目标行宽为 100，Vue 顶层 script 和 style 内容不额外缩进。
+- 用 `pnpm exec prettier --write 路径` 格式化改动文件，整仓整理时用 `pnpm format`。提交前运行 `pnpm verify`，其中 `pnpm format:check` 只检查，不修改文件。不要顺带格式化其他人的改动。
+- 官方声明、作品绑定、锁文件、数据 JSON、素材、规则正文、参考资料与生成目录见 .prettierignore。修改脚手架时同时验证新生成的作品。
+
+## Git 提交
+
+标题格式为 `类型-模块: 中文简介`，英文冒号后留一个空格。标题与正文间空一行，正文用 `- ` 开头的无序列表逐项说明行为变化和原因。
+
+```text
+feat-sandbox: 支持按法术等级筛选
+
+- 复用规则数据中的等级字段
+- 增加无等级法术和空结果的测试
+```
+
+类型可选 feat、fix、refactor、test、docs、style、chore。模块按改动范围选用 rule、template、script、sandbox、core、data、assets、mock、tools 等。纯排版用 style，逻辑修改按实际目的选择类型。
+
+提交前核对 `git status --short`、`git diff --cached` 和 `git diff --cached --check`。不提交本地资料、凭据和构建产物。GitHub 推送与回声岛发布分开授权，以前的授权不延续到后续任务。
