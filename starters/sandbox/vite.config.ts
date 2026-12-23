@@ -7,7 +7,7 @@ export default defineConfig({
     plugins: [
         vue(),
         {
-            name: 'echois-frame-html',
+            name: 'echois-sandbox-html',
             apply: 'build',
             async writeBundle(options, bundle) {
                 const entry = Object.values(bundle).find(
@@ -34,7 +34,7 @@ export default defineConfig({
         outDir: 'build',
         lib: {
             entry: 'src/main.ts',
-            name: 'EchoisFrame',
+            name: 'EchoisSandbox',
             formats: ['iife'],
             fileName: () => 'app.js',
         },

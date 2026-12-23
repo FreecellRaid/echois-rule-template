@@ -17,7 +17,7 @@
         "tests/**/*.ts",
         "packages/core/**/*.ts",
         "starters/*/vite.config.ts",
-        "frames/*/vite.config.ts",
+        "sandbox/*/vite.config.ts",
         "templates/*/vite.config.ts"
     ]
 }

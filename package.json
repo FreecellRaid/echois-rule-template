@@ -9,7 +9,7 @@
     "scripts": {
         "add:script": "node --experimental-strip-types tools/rule.ts add script",
         "add:template": "node --experimental-strip-types tools/rule.ts add template",
-        "add:frame": "node --experimental-strip-types tools/rule.ts add frame",
+        "add:sandbox": "node --experimental-strip-types tools/rule.ts add sandbox",
         "dev": "node --experimental-strip-types tools/rule.ts dev",
         "build": "node --experimental-strip-types tools/rule.ts build",
         "verify": "pnpm run check && pnpm run build && node --experimental-strip-types --test tests/*.test.ts",

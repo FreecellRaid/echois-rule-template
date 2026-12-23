@@ -24,18 +24,20 @@ test('三类资源可从空目录生成、检查并独立构建', (t) => {
             },
         );
     const read = (file: string) => readFileSync(join(cwd, file), 'utf8');
-    for (const type of ['frame', 'template', 'script']) {
+    for (const type of ['sandbox', 'template', 'script']) {
         run('add', type, 'example');
-        const config = JSON.parse(read(type + 's/example/echois.json'));
+        const config = JSON.parse(
+            read(join(type === 'sandbox' ? 'sandbox' : type + 's', 'example', 'echois.json')),
+        );
         assert.equal(config.id ?? config.sbid, undefined);
-        if (type !== 'frame') assert.equal(config.fields.ruleId, 'abcdefghij');
+        if (type !== 'sandbox') assert.equal(config.fields.ruleId, 'abcdefghij');
     }
     assert.throws(() => run('add', 'script', 'example'), /已存在/);
     assert.throws(() => run('push'), /资源名/);
     run('build');
     assert.match(read('dist/templates/example/index.html'), /echoisland-save-draft/);
-    const frame = read('dist/frames/example/index.html');
-    assert.match(frame, /EI.ready/);
-    assert.doesNotMatch(frame, /installMock/);
+    const sandbox = read('dist/sandbox/example/index.html');
+    assert.match(sandbox, /EI.ready/);
+    assert.doesNotMatch(sandbox, /installMock/);
     assert.deepEqual(new Function(read('dist/scripts/example/script.js'))(), { text: '你好！' });
 });

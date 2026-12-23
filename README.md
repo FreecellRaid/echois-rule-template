@@ -9,19 +9,19 @@
 ```sh
 pnpm add:template creator
 pnpm add:script check
-pnpm add:frame panel
+pnpm add:sandbox panel
 pnpm dev template creator
 # 在另一个终端预览面板
-pnpm dev frame panel
+pnpm dev sandbox panel
 ```
 
-目录名用英文字母或数字开头，可包含短横线和下划线。新指令默认用目录名作为触发词。作品标题、简介、参数和触发词在各自的 echois.json 编辑。新增车卡和指令时复制规则 ID，后续更改 rule.json 时请同步核对已有作品的 fields.ruleId。构建会检查一致性。沙盒单独绑定作品。
+目录名用英文字母或数字开头，可包含短横线和下划线。新指令默认用目录名作为触发词。作品标题、简介、参数和触发词在各自的 echois.json 编辑。新增车卡和指令时复制规则 ID，后续更改 rule.json 时请同步核对已有作品的 fields.ruleId。构建会检查一致性。沙盒单独绑定作品。每个沙盒位于 `sandbox/<名称>/`，构建结果在 `dist/sandbox/<名称>/index.html`。项目命令使用 `sandbox`，底层调用官方 `echois frame`。
 
 | 资源 | 编辑入口 | 本地行为 |
 | --- | --- | --- |
 | 车卡 | templates/creator/src/App.vue | Vue 单文件构建，独立预览显示草稿与提交消息 |
 | 指令 | scripts/check/index.ts | 导出默认函数，esbuild 打包为平台函数体 |
-| 沙盒 | frames/panel/src/App.vue | 编辑 dev/fixture.ts 设置模拟数据，生产使用宿主 Vue |
+| 沙盒 | sandbox/panel/src/App.vue | 编辑 dev/fixture.ts 设置模拟数据，生产使用宿主 Vue |
 
 跨资源复用的类型与纯函数放在 packages/core/index.ts。指令可从 `../../packages/core` 导入，面板和车卡的 src 下使用 `../../../packages/core`。修改 starters/ 仅影响以后创建的资源。工程命令见 tools/rule.ts。
 
@@ -30,6 +30,7 @@ pnpm dev frame panel
 ```sh
 pnpm check  # 检查工具、测试、共享代码和 Vite 配置
 pnpm build script check
+pnpm build sandbox panel
 pnpm build
 pnpm verify
 ```
