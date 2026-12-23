@@ -1,8 +1,23 @@
-# 回声岛规则项目
+# 回声岛规则开发
 
-先读 README.md 和 rule.json。确认要改的资源，查看对应目录的 echois.json。新资源使用 pnpm add:类型 名称 创建。starters/ 只影响以后创建的资源。
+本文件是项目唯一的 Agent 入口。先读 README.md 和 rule.config.ts，再按任务查看相关资源的 echois.json 与模块说明。资源可独立存在，不预设玩家卡、怪物卡或面板之间的对应关系。
 
-- 车卡模板在 templates/，检查草稿恢复和提交。指令在 scripts/，检查参数和副作用。沙盒在 sandbox/，项目命令使用 sandbox，以对应的 ei.d.ts 为准，多客户端订阅和定时器要避免重复写入。
-- 协议用 pnpm exec echois template guide、script guide 或 frame guide 查阅。共用规则放 packages/core/，不要直接修改 build/、dist/。
-- 使用用户默认 pnpm store，运行 pnpm install --frozen-lockfile。单项验证用 pnpm build 类型 名称，完成后运行 pnpm verify。说明哪些行为还需网页或房间验收。
-- 仅在用户明确要求时推送指定作品。保留已有绑定，令牌从环境读取，不记录令牌，不提交 echois.local.json。遇到冲突先拉到新目录比较。
+| 任务                   | 位置                                            | 从根目录验证             |
+| ---------------------- | ----------------------------------------------- | ------------------------ |
+| 规则、模型             | packages/core、packages/models                  | pnpm test、pnpm verify   |
+| 数据、索引             | data/README.md、tools/data.ts                   | pnpm check:data          |
+| 创建器                 | templates/名称、packages/platform/template.d.ts | pnpm build template 名称 |
+| 自定义指令             | scripts/名称、packages/platform/script.d.ts     | pnpm build script 名称   |
+| 沙盒工具               | sandbox/名称、该目录 ei.d.ts                    | pnpm build sandbox 名称  |
+| 素材映射               | tools/assets.ts、tools/vite.ts                  | pnpm assets:check        |
+| 模拟、脚手架、工程命令 | dev/mock、starters、tools                       | pnpm verify              |
+
+## 维护约定
+
+- 使用中文说明和 TypeScript，依赖版本集中在 pnpm-workspace.yaml。使用默认 pnpm store，执行 pnpm install --frozen-lockfile。安装受阻时申请权限。
+- 新资源用 pnpm add:类型 名称。修改 starters/ 仅影响新资源。修改源码，由构建更新 dist/ 与 build/。共用逻辑保持纯函数，变更数据和角色字段后联查所有使用方。
+- 官方协议通过 pnpm exec echois template guide、script guide 或 frame guide 查阅。保留官方类型原样。规则依据以规则正文和印刷页码为准，资料缺失时说明。不要另建交接文档。
+- references/ 只读，除 README.md 外与 local/ 一律不提交，不强制添加或复制未获授权的内容。素材、数据和规则正文提交前确认授权。
+- 订阅主要用于刷新，避免多客户端重复写入。沙盒自动写共享数据时按官方要求设置 GM 守卫。创建器核对草稿、提交和再编辑。指令检查缺参、边界及副作用。
+- 完成后执行 pnpm verify，区分本地与平台验证结果，详见 docs/release.md。验证通过后主动在本地提交，标题使用「类型-模块: 简介」，空行后以无序列表说明改动。
+- 仅在明确授权范围内上传素材、写房间、推送回声岛或 GitHub。令牌只从环境读取，禁止记录。保留作品绑定，冲突时先拉到新目录比较。

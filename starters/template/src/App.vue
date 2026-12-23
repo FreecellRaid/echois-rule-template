@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 const name = ref('');
-const preview = ref('');
 function send(message: object) {
-    if (parent === window) preview.value = JSON.stringify(message, null, 2);
-    else parent.postMessage(message, '*');
+    parent.postMessage(message, '*');
 }
 function save(event: Event) {
     name.value = (event.target as HTMLInputElement).value;
@@ -23,6 +21,7 @@ function submit() {
         send({
             type: 'echoisland-character-result',
             version: 1,
+            creatorState: { name: name.value },
             name: name.value.trim(),
             attributes: { 力量: { value: 50 } },
         });
@@ -36,5 +35,4 @@ function submit() {
         </label>
         <button :disabled="!name.trim()">提交角色</button>
     </form>
-    <pre v-if="preview">{{ preview }}</pre>
 </template>

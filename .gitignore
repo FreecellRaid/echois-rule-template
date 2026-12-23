@@ -6,3 +6,7 @@ echois.local.json
 .DS_Store
 .test-*/
 .init-*/
+/references/*
+!/references/README.md
+/local/
+echois.local.config.ts

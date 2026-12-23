@@ -1,3 +1,4 @@
+import { rulePlugin } from '../../tools/vite.ts';
 import { readFile, writeFile } from 'node:fs/promises';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
@@ -5,6 +6,7 @@ import vue from '@vitejs/plugin-vue';
 export default defineConfig({
     publicDir: false,
     plugins: [
+        rulePlugin('sandbox'),
         vue(),
         {
             name: 'echois-sandbox-html',

@@ -1,3 +1,8 @@
 import { createApp } from 'vue';
 import App from './App.vue';
-createApp(App).mount('#app');
+async function start() {
+    if (import.meta.env.DEV && parent === window)
+        await (await import('../../../dev/mock/template')).installCreator();
+    createApp(App).mount('#app');
+}
+void start();

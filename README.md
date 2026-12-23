@@ -1,46 +1,73 @@
 # 回声岛规则开发模板
 
-一个仓库管理一套规则的车卡模板、自定义指令和沙盒面板。三类资源都可以按需添加多个。仓库初始为空，使用 Node.js 22.12+、pnpm 10.33.2 和 @echois/cli 0.1.5。
+一套规则对应一个仓库。车卡模板、指令和沙盒工具均可独立添加多个实例。使用 Node.js 22.12+、pnpm 10.33.2 和 TypeScript。模板本身不绑定任何作品。
 
 ## 开始
 
-在派生仓库根目录运行 `pnpm install --frozen-lockfile`。已有规则时，用 `pnpm exec echois rules search "规则名"` 核对 ID，再把 rule.json 写成 `{"ruleId":"实际规则ID"}`。本地试做可保留空对象。
+在派生仓库根目录执行 `pnpm install --frozen-lockfile`。编辑 [rule.config.ts](rule.config.ts) 的名称和版本。已有规则可通过 `pnpm exec echois rules search "规则名"` 核对规则 ID，填入 ruleId。本地开发允许留空。旧项目从 rule.json 迁移时保留原 ID，删除旧配置前核对所有绑定。
 
 ```sh
-pnpm add:template creator
+pnpm add:template player
+pnpm add:template monster
 pnpm add:script check
-pnpm add:sandbox panel
-pnpm dev template creator
-# 在另一个终端预览面板
-pnpm dev sandbox panel
+pnpm add:sandbox spellbook
+pnpm add:sandbox combat-tracker
+pnpm dev sandbox spellbook
+# 在另一个终端运行
+pnpm dev template player
 ```
 
-目录名用英文字母或数字开头，可包含短横线和下划线。新指令默认用目录名作为触发词。作品标题、简介、参数和触发词在各自的 echois.json 编辑。新增车卡和指令时复制规则 ID，后续更改 rule.json 时请同步核对已有作品的 fields.ruleId。构建会检查一致性。沙盒单独绑定作品。每个沙盒位于 `sandbox/<名称>/`，构建结果在 `dist/sandbox/<名称>/index.html`。项目命令使用 `sandbox`，底层调用官方 `echois frame`。
+目录名用英文字母或数字开头，可含短横线和下划线。工具自动查找各目录下具有 echois.json 的资源。创建器和指令在创建时复制 ruleId，后续修改要自行核对各作品，构建检查一致性。沙盒在平台节点属性中关联规则。
 
-| 资源 | 编辑入口 | 本地行为 |
-| --- | --- | --- |
-| 车卡 | templates/creator/src/App.vue | Vue 单文件构建，独立预览显示草稿与提交消息 |
-| 指令 | scripts/check/index.ts | 导出默认函数，esbuild 打包为平台函数体 |
-| 沙盒 | sandbox/panel/src/App.vue | 编辑 dev/fixture.ts 设置模拟数据，生产使用宿主 Vue |
+| 类型     | 编辑入口                   | 预览及产物                                                                                                  |
+| -------- | -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| template | templates/名称/src/App.vue | 输入即保存本标签页草稿，可粘贴草稿或含 creatorState 的角色 JSON 再编辑。提交结果显示在页面，构建为单个 HTML |
+| script   | scripts/名称/index.ts      | 默认导出执行函数，esbuild 输出 JS 函数体。用 dev/mock/script.ts 测试                                        |
+| sandbox  | sandbox/名称/src/App.vue   | dev/fixture.ts 设置当前角色与变量，刷新重置。生产使用宿主 Vue，工具调用官方 frame 命令                      |
 
-跨资源复用的类型与纯函数放在 packages/core/index.ts。指令可从 `../../packages/core` 导入，面板和车卡的 src 下使用 `../../../packages/core`。修改 starters/ 仅影响以后创建的资源。工程命令见 tools/rule.ts。
+已有派生项目升级时还要对照 starters/ 更新各自入口、Vite 配置和类型路径。脚手架不会自动覆盖已有源码。
+
+## 数据与逻辑
+
+- 共用纯函数放 packages/core，类型放 packages/models。指令从 `../../packages/core` 导入，Vue 的 src 下使用 `../../../packages/core`。
+- [规则数据](data/README.md)放在 data/。创建器和沙盒通过 `await EI.loadData('skills.json')` 读取，指令使用 `getData('skills.json')`。请处理缺失数据，创建器可能没有 EI。不要直接 import 运行数据。
+- `pnpm export:rule` 导出 rule/introduction.md 与 rule/content.md。规则正文及数据通过网页维护，详见[平台验收](docs/release.md)。
+- 本地只读资料放 [references/](references/README.md)。local/data 与 local/assets 仅用于开发覆盖，不参与导出和上传。
+
+## 素材
+
+在沙盒或创建器 src 下使用固定字符串路径。在 Vue 组件中先在 script setup 声明变量，再绑定到 img 的 src。
+
+```ts
+import { asset } from '../../../packages/platform/asset';
+const portrait = asset('images/portrait.webp');
+```
+
+使用具名导入 asset，不要重命名或拼接路径。预览从 assets/ 或 local/assets/ 读取。沙盒可以调用 `await EI.loadModel(asset('models/dice.glb'))`，本地用 Three.js 解析自包含 GLB，不模拟平台完整渲染环境。
+
+`pnpm assets:sync --dry-run` 列出待同步路径与 SHA-256。手动上传后可将哈希和站内引用填入 assets/manifest.json，例如下方的占位值需替换为真实值。
+
+```json
+{
+    "images/portrait.webp": { "hash": "64 位小写十六进制哈希", "src": "echois-文件名.webp" }
+}
+```
+
+构建把调用替换为对应引用。生产构建可仅凭映射完成，原始文件存在时还会核验内容。沙盒不会自动解析 CSS url 中的站内引用，创建器、字体和外链支持须另行在平台核验。自动上传的权限及限制见[发布说明](docs/release.md)。
 
 ## 验证
 
 ```sh
-pnpm check  # 检查工具、测试、共享代码和 Vite 配置
+pnpm check
+pnpm check:data
+pnpm assets:check
 pnpm build script check
-pnpm build sandbox panel
+pnpm build sandbox spellbook
 pnpm build
+pnpm test
 pnpm verify
 ```
 
-构建自动发现资源，执行类型检查、打包和官方 lint。根目录 dist/ 按资源路径汇总结果。各资源内部的 build/ 或 dist/ 供官方 CLI 读取。verify 还会在临时目录从零创建并构建三类示例，测试结束后清理。业务测试可添加到 tests/*.test.ts。
+单项构建执行类型检查、打包、体积检查及官方 lint。达到限制的 80% 会预警。dist/ 按源码目录汇总产物，资源目录中的 build/ 和 dist/ 供官方 CLI 读取。全量 verify 还检查 Git 跟踪范围、数据、素材，并在临时目录测试三类脚手架。无需令牌，测试会短暂启动本机 Vite 服务。
 
-本地模拟仅覆盖单客户端常用操作。在平台另行验证车卡恢复和再编辑、指令参数与写入效果、面板权限与多人同步。协议可用 `pnpm exec echois guide` 及各类型的 guide 离线查阅。
-
-## 保存到回声岛
-
-仅在派生仓库内核对目标后运行，例如 `pnpm run push script check`。一次指定一个资源，先构建检查，再由官方 CLI 使用环境变量 ECHOIS_TOKEN 保存。首次保存默认私密，可能影响作者自己已启用指令的房间。公开和送审在网页操作。
-
-保留 CLI 写回的 echois.json 绑定，echois.local.json 只保留在本机。已有作品先通过对应类型的 pull 拉到新目录对照，保留原绑定及本地同步基线，按工程入口迁移源码。遇到冲突时重新拉取比较，避免覆盖线上改动。不要把令牌写入仓库。
+业务测试放在 tests/\*.test.ts。先构建指令，再在测试中调用 `runScript('check', { args: { skill: '力量' }, dice: [35] })`。辅助函数仅用于可信的本地代码，支持单角色基础属性和按顺序取骰值。脚手架测试使用隔离目录，不需要项目已有作品。

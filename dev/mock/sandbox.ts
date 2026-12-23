@@ -1,4 +1,5 @@
-import { fixture } from './fixture';
+import { loadAsset, loadModel } from './assets';
+import { loadPreview } from './data';
 
 type Variables = Record<string, EIJson>;
 const clone = <T>(value: T) => structuredClone(value);
@@ -54,7 +55,14 @@ function write(root: Variables, path: string, value: EIJson) {
     }
 }
 
-export function installMock() {
+export async function installMock(fixture: {
+    me: string;
+    players: string[];
+    npcs: string[];
+    speaker: string;
+    local: Variables;
+    global: Variables;
+}) {
     if (window.EI) return;
     const state = { scope: clone(fixture.local), db: clone(fixture.global) };
     const now = {
@@ -90,6 +98,8 @@ export function installMock() {
 
     const mock = {
         version: 2,
+        loadAsset,
+        loadModel,
         libs: {},
         ready: Promise.resolve(),
         onReady(fn) {
@@ -98,7 +108,7 @@ export function installMock() {
         me: fixture.me,
         isGM: fixture.me === 'GM',
         now,
-        dataFiles: [],
+        ...(await loadPreview()),
         get theme() {
             return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         },

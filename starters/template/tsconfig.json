@@ -9,5 +9,5 @@
         "types": ["vite/client"],
         "skipLibCheck": true
     },
-    "include": ["src/**/*", "dev/**/*.ts", "ei.d.ts"]
+    "include": ["src/**/*", "dev/**/*.ts", "../../packages/platform/template.d.ts"]
 }

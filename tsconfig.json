@@ -18,6 +18,10 @@
         "packages/core/**/*.ts",
         "starters/*/vite.config.ts",
         "sandbox/*/vite.config.ts",
-        "templates/*/vite.config.ts"
+        "templates/*/vite.config.ts",
+        "rule.config.ts",
+        "tools/**/*.mts",
+        "packages/models/**/*.ts",
+        "dev/mock/script.ts"
     ]
 }

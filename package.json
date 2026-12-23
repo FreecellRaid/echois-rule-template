@@ -7,26 +7,34 @@
         "node": ">=22.12.0"
     },
     "scripts": {
-        "add:script": "node --experimental-strip-types tools/rule.ts add script",
-        "add:template": "node --experimental-strip-types tools/rule.ts add template",
-        "add:sandbox": "node --experimental-strip-types tools/rule.ts add sandbox",
-        "dev": "node --experimental-strip-types tools/rule.ts dev",
-        "build": "node --experimental-strip-types tools/rule.ts build",
-        "verify": "pnpm run check && pnpm run build && node --experimental-strip-types --test tests/*.test.ts",
-        "push": "node --experimental-strip-types tools/rule.ts push",
-        "format": "prettier --write tools tests starters packages",
-        "check": "tsc --noEmit"
+        "add:script": "node --experimental-strip-types tools/cli.ts add script",
+        "add:template": "node --experimental-strip-types tools/cli.ts add template",
+        "add:sandbox": "node --experimental-strip-types tools/cli.ts add sandbox",
+        "dev": "node --experimental-strip-types tools/cli.ts dev",
+        "build": "node --experimental-strip-types tools/cli.ts build",
+        "verify": "pnpm run check && node --experimental-strip-types tools/verify.ts && pnpm run build && pnpm test",
+        "push": "node --experimental-strip-types tools/cli.ts push",
+        "format": "prettier --write tools tests starters packages dev rule.config.ts",
+        "check": "tsc --noEmit",
+        "check:data": "node --experimental-strip-types tools/cli.ts check:data",
+        "export:data": "node --experimental-strip-types tools/cli.ts export:data",
+        "export:rule": "node --experimental-strip-types tools/cli.ts export:rule",
+        "assets:check": "node --experimental-strip-types tools/cli.ts assets:check",
+        "assets:sync": "node --experimental-strip-types tools/cli.ts assets:sync",
+        "test": "node --experimental-strip-types --test tests/*.test.ts"
     },
     "devDependencies": {
-        "@echois/cli": "0.1.5",
-        "@types/node": "^22.20.8",
-        "@vitejs/plugin-vue": "6.0.6",
-        "esbuild": "0.27.7",
-        "prettier": "3.8.3",
-        "typescript": "6.0.3",
-        "vite": "8.0.10",
-        "vite-plugin-singlefile": "2.3.3",
-        "vue": "3.5.33",
-        "vue-tsc": "3.2.8"
+        "three": "catalog:",
+        "@types/three": "catalog:",
+        "@echois/cli": "catalog:",
+        "@types/node": "catalog:",
+        "@vitejs/plugin-vue": "catalog:",
+        "esbuild": "catalog:",
+        "prettier": "catalog:",
+        "typescript": "catalog:",
+        "vite": "catalog:",
+        "vite-plugin-singlefile": "catalog:",
+        "vue": "catalog:",
+        "vue-tsc": "catalog:"
     }
 }
