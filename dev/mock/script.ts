@@ -11,7 +11,10 @@ type Options = {
 };
 export function runScript(name: string, options: Options = {}) {
     const { args = {}, character = player, dice = [], root = '.' } = options;
-    const source = readFileSync(root + '/dist/' + directory('script', name) + '/script.js', 'utf8');
+    const source = readFileSync(
+        root + '/works/' + directory('script', name) + '/script.js',
+        'utf8',
+    );
     const files = ruleData(root, true);
     let index = 0;
     const roll = (expr: string) => {

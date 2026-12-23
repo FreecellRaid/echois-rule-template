@@ -17,7 +17,7 @@ pnpm dev sandbox spellbook
 pnpm dev template player
 ```
 
-目录名用英文字母或数字开头，可含短横线和下划线。工具自动查找各目录下具有 echois.json 的资源。创建器和指令在创建时复制 ruleId，后续修改要自行核对各作品，构建检查一致性。沙盒在平台节点属性中关联规则。
+目录名用英文字母或数字开头，可含短横线和下划线。工具从 works/ 下的 echois.json 发现作品。创建器和指令在创建时复制 ruleId，后续修改要自行核对各作品，构建检查一致性。沙盒在平台节点属性中关联规则。
 
 | 类型     | 编辑入口                   | 预览及产物                                                                                                  |
 | -------- | -------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -26,6 +26,22 @@ pnpm dev template player
 | sandbox  | sandbox/名称/src/App.vue   | dev/fixture.ts 设置当前角色与变量，刷新重置。生产使用宿主 Vue，工具调用官方 frame 命令                      |
 
 已有派生项目升级时还要对照 starters/ 更新各自入口、Vite 配置和类型路径。脚手架不会自动覆盖已有源码。
+
+## 作品工作区
+
+源码路径和官方 CLI 项目一一对应。以创建器为例，编辑 `templates/player/` 下的源码，在 `works/templates/player/echois.json` 维护作品配置。构建会把最终 HTML、专属数据和封面写入后者。指令和沙盒分别使用 `works/scripts/名称/` 和 `works/sandbox/名称/`。可直接执行 `pnpm exec echois template lint works/templates/player`。
+
+**不要清空 works/。** 该目录仅提交每个作品的 echois.json，首次推送后记得提交 CLI 回写的绑定。echois.local.json 由官方 CLI 管理，包含本机基线或创建重试信息，不提交、不手改。常规构建无需令牌，不修改这两个文件。
+
+| 场景                           | 根目录命令                                     |
+| ------------------------------ | ---------------------------------------------- |
+| 旧版源码目录里已有 echois.json | `pnpm migrate template player`                 |
+| 首次接管现有线上作品           | `pnpm pull script check 作品ID`                |
+| 接管多节点沙盒中的指定节点     | `pnpm pull sandbox panel 作品ID --node 节点ID` |
+| 换电脑或重新克隆后补齐缺失基线 | `pnpm restore`                                 |
+| 单独比较并恢复已有绑定         | `pnpm restore template player`                 |
+
+接管和远端恢复需要有权读取作品的 ECHOIS_TOKEN。接管会将平台提供的最终文件保存到源码目录的 `raw/index.html` 或 `raw/script.js`，可以直接编辑、构建。平台无法还原原始 Vue 或 TypeScript 工程。已有 Git 源码时优先克隆并恢复。具体差异处理和迁移步骤见[发布说明](docs/release.md)。
 
 ## 数据与逻辑
 
@@ -68,7 +84,7 @@ pnpm test
 pnpm verify
 ```
 
-单项构建执行类型检查、打包、体积检查及官方 lint。达到限制的 80% 会预警。dist/ 按源码目录汇总产物，资源目录中的 build/ 和 dist/ 供官方 CLI 读取。全量 verify 还检查 Git 跟踪范围、数据、素材，并在临时目录测试三类脚手架。无需令牌，测试会短暂启动本机 Vite 服务。
+单项构建执行类型检查、打包、体积检查及官方 lint。达到限制的 80% 会预警。最终作品写入 works/，Vue 工程内的 build/、dist/ 只是中间产物。根目录 dist/ 仅供数据和正文导出。全量 verify 还检查 Git 跟踪范围、数据、素材，并在临时目录测试三类脚手架。无需令牌，测试会短暂启动本机 Vite 服务。
 
 业务测试放在 tests/\*.test.ts。先构建指令，再在测试中调用 `runScript('check', { args: { skill: '力量' }, dice: [35] })`。辅助函数仅用于可信的本地代码，支持单角色基础属性和按顺序取骰值。脚手架测试使用隔离目录，不需要项目已有作品。
 

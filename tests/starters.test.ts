@@ -34,7 +34,14 @@ test('三类资源可从空目录生成、检查并独立构建', (t) => {
     for (const type of ['sandbox', 'template', 'script']) {
         run('add', type, 'example');
         const config = JSON.parse(
-            read(join(type === 'sandbox' ? 'sandbox' : type + 's', 'example', 'echois.json')),
+            read(
+                join(
+                    'works',
+                    type === 'sandbox' ? 'sandbox' : type + 's',
+                    'example',
+                    'echois.json',
+                ),
+            ),
         );
         assert.equal(config.id ?? config.sbid, undefined);
         if (type !== 'sandbox') assert.equal(config.fields.ruleId, 'abcdefghij');
@@ -61,7 +68,7 @@ test('三类资源可从空目录生成、检查并独立构建', (t) => {
     writeFileSync(join(cwd, 'local/data/table.json'), '[3]');
     writeFileSync(join(cwd, 'templates/example/data/table.json'), '[2]');
     assert.throws(() => run('build', 'template', 'example'), /dataFiles/);
-    const file = 'templates/example/echois.json';
+    const file = 'works/templates/example/echois.json';
     writeFileSync(
         join(cwd, file),
         JSON.stringify({ ...JSON.parse(read(file)), dataFiles: ['data/table.json'] }),
@@ -73,10 +80,10 @@ test('三类资源可从空目录生成、检查并独立构建', (t) => {
     assert.equal(read('dist/rule/content.md'), 'content');
     assert.equal(read('dist/data/table.json'), '[1]');
     run('build');
-    assert.match(read('dist/templates/example/index.html'), /echoisland-save-draft/);
-    const sandbox = read('dist/sandbox/example/index.html');
+    assert.match(read('works/templates/example/index.html'), /echoisland-save-draft/);
+    const sandbox = read('works/sandbox/example/index.html');
     assert.match(sandbox, /EI.ready/);
     assert.match(sandbox, /echois-demo.png/);
     assert.doesNotMatch(sandbox, /installMock/);
-    assert.deepEqual(new Function(read('dist/scripts/example/script.js'))(), { text: '你好！' });
+    assert.deepEqual(new Function(read('works/scripts/example/script.js'))(), { text: '你好！' });
 });

@@ -16,7 +16,7 @@ function sample() {
         'data',
         'templates/test/data',
         'local/data',
-        'dist/scripts/check',
+        'works/scripts/check',
     ])
         mkdirSync(join(root, folder), { recursive: true });
     const write = (path: string, content: string) => writeFileSync(join(root, path), content);
@@ -41,7 +41,7 @@ test('表分片与模板覆盖、预览专用数据和指令固定骰值', (t) =
     assert.deepEqual(previewData(root).get('table.json'), [3]);
     assert.deepEqual(previewData(root, join(root, 'templates/test')).get('table.json'), [2]);
     write(
-        'dist/scripts/check/script.js',
+        'works/scripts/check/script.js',
         "return [getAttr(character,'力量'),roll('1d6').result,getData('table.json'),getData('missing.json')]",
     );
     assert.deepEqual(runScript('check', { root, dice: [4] }), [50, 4, [3], undefined]);

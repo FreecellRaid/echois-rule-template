@@ -3,12 +3,17 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const entries = {
-    template: 'dist/index.html',
-    script: 'dist/script.js',
-    sandbox: 'build/index.html',
+    template: 'index.html',
+    script: 'script.js',
+    sandbox: 'index.html',
 };
 type Kind = keyof typeof entries;
 type Project = {
+    id?: string;
+    sbid?: string;
+    nodeId?: string;
+    cover?: string;
+    kind?: string;
     dataFiles?: string[];
     entry: string;
     fields?: { command?: string; ruleId?: string | null };
@@ -35,19 +40,33 @@ function directory(type: Kind, key: string) {
     return join(directories[type], key);
 }
 
+export function work(type: Kind, key: string) {
+    return join('works', directory(type, key));
+}
+export function project(dir: string) {
+    return json<Project>(join(dir, 'echois.json'));
+}
 export function* resources() {
     for (const type of Object.keys(entries).map(parseKind)) {
         const base = directories[type];
-        if (!existsSync(base)) continue;
-        for (const item of readdirSync(base, { withFileTypes: true })) {
-            if (
-                !item.isDirectory() ||
-                item.name.startsWith('.') ||
-                !existsSync(join(base, item.name, 'echois.json'))
-            )
-                continue;
-            yield { type, key: item.name };
+        const names = new Set<string>();
+        for (const folder of [base, join('works', base)]) {
+            if (!existsSync(folder)) continue;
+            for (const item of readdirSync(folder, { withFileTypes: true })) {
+                if (!item.isDirectory() || item.name.startsWith('.')) continue;
+                const key = item.name;
+                const src = directory(type, key);
+                if (existsSync(join(src, 'echois.json')))
+                    throw Error('旧工程请先运行 pnpm migrate ' + type + ' ' + key);
+                if (existsSync(join(work(type, key), 'echois.json'))) names.add(key);
+                else if (
+                    existsSync(join(src, 'raw')) ||
+                    existsSync(join(src, type === 'script' ? 'index.ts' : 'src/main.ts'))
+                )
+                    throw Error(src + ' 缺少 works 下的 echois.json，请从 Git 恢复绑定');
+            }
         }
+        for (const key of names) yield { type, key };
     }
 }
 export { entries, parseKind, json, run, cli, directory };

@@ -13,3 +13,5 @@ pnpm-lock.yaml
 .test-*/
 .init-*/
 **/echois.local.config.ts
+/works/
+**/raw/

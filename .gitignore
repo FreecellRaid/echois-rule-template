@@ -10,3 +10,6 @@ echois.local.json
 !/references/README.md
 /local/
 echois.local.config.ts
+!/works/*/*/
+/works/*/*/*
+!/works/*/*/echois.json
