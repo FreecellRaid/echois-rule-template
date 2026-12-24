@@ -43,6 +43,14 @@ pnpm dev template player
 
 接管和远端恢复需要有权读取作品的 ECHOIS_TOKEN。接管会将平台提供的最终文件保存到源码目录的 `raw/index.html` 或 `raw/script.js`，可以直接编辑、构建。平台无法还原原始 Vue 或 TypeScript 工程。已有 Git 源码时优先克隆并恢复。具体差异处理和迁移步骤见[发布说明](docs/release.md)。
 
+## 审核与源码链接
+
+创建器和沙盒开发时使用本地 Vue，生产构建使用回声岛注入的全局 Vue 3。旧创建器使用共享的 rulePlugin 即可生效。直接打开构建后的 HTML 需要自行提供 Vue。接管的 raw/ 原文不重新打包。
+
+派生仓库可在 rule.config.ts 设置 `repository: 'https://github.com/owner/project'`。这个地址随作品公开，请确认审核人员可以访问。默认留空，不自动读取 Git 远端。启用后，三类产物首行都会加入 Echois-Source 注释，并计入体积限制。HTML 另含规则名称、版本和构建命令。新建沙盒同时写入官方 repo 字段，已有沙盒请单独核对其 echois.json。
+
+在干净的 Git 仓库根目录构建时，GitHub 链接指向该提交的作品源码目录，其他支持的托管站点显示仓库、目录和提交号。工作区有改动时标记 dirty，无法确定版本时标记 unknown。送审前请确认相应提交已在远端可见。restore 比较入口文件时忽略首行源码标记，仍核对业务代码、配置与附件。
+
 ## 数据与逻辑
 
 - 共用纯函数放 packages/core，类型放 packages/models。指令从 `../../packages/core` 导入，Vue 的 src 下使用 `../../../packages/core`。

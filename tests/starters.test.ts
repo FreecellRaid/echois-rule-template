@@ -1,4 +1,5 @@
 import test from 'node:test';
+import * as Vue from 'vue';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { hash } from '../tools/assets.ts';
@@ -12,7 +13,7 @@ test('三类资源可从空目录生成、检查并独立构建', (t) => {
         cpSync(dir, join(cwd, dir), { recursive: true });
     writeFileSync(
         join(cwd, 'rule.config.ts'),
-        'export default {name:"测试",version:"1",ruleId:"abcdefghij"}',
+        'export default {name:"测试",version:"1",ruleId:"abcdefghij",repository:"https://github.com/example/rule"}',
     );
     const run = (...args: string[]) =>
         execFileSync(
@@ -45,6 +46,7 @@ test('三类资源可从空目录生成、检查并独立构建', (t) => {
         );
         assert.equal(config.id ?? config.sbid, undefined);
         if (type !== 'sandbox') assert.equal(config.fields.ruleId, 'abcdefghij');
+        else assert.equal(config.repo, 'https://github.com/example/rule');
     }
     assert.throws(() => run('add', 'script', 'example'), /已存在/);
     assert.throws(() => run('push'), /资源名/);
@@ -80,8 +82,29 @@ test('三类资源可从空目录生成、检查并独立构建', (t) => {
     assert.equal(read('dist/rule/content.md'), 'content');
     assert.equal(read('dist/data/table.json'), '[1]');
     run('build');
-    assert.match(read('works/templates/example/index.html'), /echoisland-save-draft/);
+    const template = read('works/templates/example/index.html');
+    assert.match(template, /echoisland-save-draft/);
+    assert.ok(template.startsWith('<!-- Echois-Source: https://github.com/example/rule'));
+    assert.ok(template.length < 10000, '创建器不应内联 Vue 运行时');
+    const code = template.match(/<script[^>]*>([\s\S]*?)<\/script>/)?.[1];
+    assert.ok(code);
+    let mounted = '';
+    new Function('Vue', code)({
+        ...Vue,
+        createApp: () => ({
+            mount: (selector: string) => {
+                mounted = selector;
+            },
+        }),
+    });
+    assert.equal(mounted, '#app');
+    assert.ok(
+        read('works/scripts/example/script.js').startsWith(
+            '/*! Echois-Source: https://github.com/example/rule',
+        ),
+    );
     const sandbox = read('works/sandbox/example/index.html');
+    assert.ok(sandbox.startsWith('<!-- Echois-Source: https://github.com/example/rule'));
     assert.match(sandbox, /EI.ready/);
     assert.match(sandbox, /echois-demo.png/);
     assert.doesNotMatch(sandbox, /installMock/);

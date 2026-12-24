@@ -37,6 +37,8 @@ export function add(rule: Rule, type: Kind, key: string) {
             if (type === 'script') config.fields.command = key;
             config.fields.ruleId = rule.ruleId;
             saveProject(out, config);
+        } else if (rule.repository && config.repo === undefined) {
+            saveProject(out, { ...config, repo: rule.repository });
         }
         cpSync(join('starters', type), src, { recursive: true });
         if (type === 'sandbox') cpSync(join(out, 'ei.d.ts'), join(src, 'ei.d.ts'));

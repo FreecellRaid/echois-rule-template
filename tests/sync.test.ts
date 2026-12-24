@@ -188,3 +188,28 @@ test('旧项目迁移保留 ID、本机状态和源码', (t) => {
     assert.ok(existsSync(path('scripts/test/index.ts')));
     assert.ok(!existsSync(path('scripts/test/echois.json')));
 });
+
+test('恢复忽略源码标记的提交变化，保留正文差异检查', (t) => {
+    const { run, write, path } = fixture(t);
+    const remote = {
+        revision: 'a',
+        fields: {
+            title: '测试',
+            content: '',
+            command: 'check',
+            isCheck: false,
+            cmdArgs: [],
+            funcArgs: [],
+            code: '/*! Echois-Source: https://github.com/example/rule scripts/demo @dirty */\nreturn {text:"A"}',
+        },
+    };
+    write('remote.json', remote);
+    run('pull', 'script', 'demo', 'abcdefghij');
+    remote.fields.code = remote.fields.code.replace('@dirty', '@unknown');
+    write('remote.json', remote);
+    run('restore', 'script', 'demo');
+    remote.fields.code = remote.fields.code.replace('"A"', '"B"');
+    write('remote.json', remote);
+    assert.throws(() => run('restore', 'script', 'demo'), /存在差异/);
+    assert.ok(existsSync(path('works/scripts/demo/echois.local.json')));
+});

@@ -12,6 +12,15 @@ export function rulePlugin(type: 'sandbox' | 'template'): Plugin {
         name: 'echois-rule',
         enforce: 'post',
         config(_, env) {
+            if (type === 'template' && env.command === 'build')
+                return {
+                    build: {
+                        rolldownOptions: {
+                            external: ['vue'],
+                            output: { format: 'iife', globals: { vue: 'Vue' } },
+                        },
+                    },
+                };
             if (env.command === 'serve')
                 return {
                     define: {

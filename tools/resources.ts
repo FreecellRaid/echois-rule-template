@@ -11,6 +11,7 @@ type Kind = keyof typeof entries;
 type Project = {
     id?: string;
     sbid?: string;
+    repo?: string;
     nodeId?: string;
     cover?: string;
     kind?: string;

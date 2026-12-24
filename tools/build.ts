@@ -2,7 +2,18 @@ import { cli, run, project, directory, entries, work, type Kind } from './resour
 import type { Rule } from './config.ts';
 import { dataFiles } from './data.ts';
 import { join, resolve, dirname } from 'node:path';
-import { cpSync, mkdirSync, existsSync, mkdtempSync, renameSync, rmSync, lstatSync } from 'node:fs';
+import { annotate } from './source.ts';
+import {
+    readFileSync,
+    writeFileSync,
+    cpSync,
+    mkdirSync,
+    existsSync,
+    mkdtempSync,
+    renameSync,
+    rmSync,
+    lstatSync,
+} from 'node:fs';
 import { build } from 'esbuild';
 import { checkOutput } from './verify-output.ts';
 export async function compile(rule: Rule, type: Kind, key: string, destination = work(type, key)) {
@@ -42,7 +53,7 @@ export async function compile(rule: Rule, type: Kind, key: string, destination =
         if (existsSync(raw)) {
             if (existsSync(join(dir, type === 'script' ? 'index.ts' : 'src/main.ts')))
                 throw Error('请先选择保留 raw 或源码入口 ' + dir);
-            cpSync(raw, file);
+            writeFileSync(file, readFileSync(raw));
         } else if (!existsSync(join(dir, type === 'script' ? 'index.ts' : 'src/main.ts'))) {
             throw Error('缺少源码或 raw 入口 ' + dir);
         } else if (type === 'script') {
@@ -80,6 +91,8 @@ export async function compile(rule: Rule, type: Kind, key: string, destination =
                 cli(type, 'build', join(dir, 'build/index.html'), '--out', file);
             else cpSync(join(dir, 'dist/index.html'), file);
         }
+        if (rule.repository)
+            writeFileSync(file, annotate(rule, type, key, readFileSync(file, 'utf8')));
         checkOutput(type, file);
         cli(type, 'lint', stage);
         publishFiles(stage, destination, files);

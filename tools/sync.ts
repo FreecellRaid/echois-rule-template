@@ -7,6 +7,7 @@ import {
     renameSync,
     rmSync,
 } from 'node:fs';
+import { withoutSource } from './source.ts';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { createHash } from 'node:crypto';
@@ -121,7 +122,7 @@ export function pull(rule: Rule, type: Kind, key: string, id: string, node?: str
 }
 
 // 确认码只对应这次看到的远端内容。再次拉取时远端若已改变，必须重新比较。
-function compare(local: string, remote: string) {
+function compare(type: Kind, local: string, remote: string) {
     const left = project(local);
     const right = project(remote);
     const changes: string[] = [];
@@ -132,8 +133,18 @@ function compare(local: string, remote: string) {
     for (const name of names) {
         const bytes = readFileSync(join(remote, name));
         digest.update(JSON.stringify([name, bytes.length])).update(bytes);
-        if (!localNames.delete(name) || !bytes.equals(readFileSync(join(local, name))))
+        if (!localNames.delete(name)) {
             changes.push(name);
+            continue;
+        }
+        const built = readFileSync(join(local, name));
+        if (bytes.equals(built)) continue;
+        if (
+            name === right.entry &&
+            withoutSource(type, bytes.toString()) === withoutSource(type, built.toString())
+        )
+            continue;
+        changes.push(name);
     }
     return { changes: [...changes, ...localNames], code: digest.digest('hex').slice(0, 16) };
 }
@@ -167,7 +178,7 @@ export async function restore(rule: Rule, type: Kind, key: string, all = false, 
         mkdirSync(local);
         cpSync(join(target, 'echois.json'), join(local, 'echois.json'));
         const files = await compile(rule, type, key, local);
-        const { changes, code } = compare(local, remote);
+        const { changes, code } = compare(type, local, remote);
         if ((changes.length || accept) && accept !== code)
             throw Error(
                 '远端与本地存在差异或确认码已过期：' +
